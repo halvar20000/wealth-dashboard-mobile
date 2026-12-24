@@ -51,6 +51,46 @@
         }
       }
     },
+    "%lld new bookings" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld neue Buchung"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld neue Buchungen"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new booking"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld new bookings"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld new, %lld already there" : {
       "localizations" : {
         "de" : {
@@ -444,6 +484,16 @@
         }
       }
     },
+    "Automatic sync is off." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der automatische Abgleich ist aus."
+          }
+        }
+      }
+    },
     "Bank accounts" : {
       "localizations" : {
         "de" : {
@@ -460,6 +510,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bankverbindungen"
+          }
+        }
+      }
+    },
+    "Bank sync" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bankabgleich"
           }
         }
       }
@@ -600,6 +660,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rohstoffe"
+          }
+        }
+      }
+    },
+    "Connect %@ again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ neu verbinden"
           }
         }
       }
@@ -770,6 +840,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fertig"
+          }
+        }
+      }
+    },
+    "Done: %lld of %lld accounts synced." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig: %1$lld von %2$lld Konten abgeglichen."
           }
         }
       }
@@ -964,6 +1044,16 @@
         }
       }
     },
+    "How each bank connection stands, and sync them all." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stand jeder Bankverbindung, und alle abgleichen."
+          }
+        }
+      }
+    },
     "Import into…" : {
       "localizations" : {
         "de" : {
@@ -990,6 +1080,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Einnahmen"
+          }
+        }
+      }
+    },
+    "In order" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In Ordnung"
           }
         }
       }
@@ -1040,6 +1140,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Art"
+          }
+        }
+      }
+    },
+    "Last automatic sync: %@, %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter automatischer Abgleich: %1$@, %2$@."
+          }
+        }
+      }
+    },
+    "Last sync: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Abgleich: %@"
           }
         }
       }
@@ -1114,6 +1234,16 @@
         }
       }
     },
+    "Needs a look" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Braucht einen Blick"
+          }
+        }
+      }
+    },
     "Needs a newer dashboard" : {
       "localizations" : {
         "de" : {
@@ -1140,6 +1270,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nettovermögen"
+          }
+        }
+      }
+    },
+    "Never synced" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nie abgeglichen"
           }
         }
       }
@@ -1194,6 +1334,16 @@
         }
       }
     },
+    "No account is connected to a bank yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch kein Konto ist mit einer Bank verbunden."
+          }
+        }
+      }
+    },
     "No accounts yet — open the app once so it knows them." : {
       "localizations" : {
         "de" : {
@@ -1220,6 +1370,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Noch keine Aufteilung — die Positionen sind nicht klassifiziert."
+          }
+        }
+      }
+    },
+    "No automatic sync has run yet." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Es lief noch kein automatischer Abgleich."
           }
         }
       }
@@ -1370,6 +1530,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Öffne das Dashboard im Browser, geh zu Einstellungen → Assistenten → Telefon oder Tablet koppeln und tippe hier ein, was es anzeigt."
+          }
+        }
+      }
+    },
+    "Opens the account on your dashboard in the browser; the button is there." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Öffnet das Konto auf deinem Dashboard im Browser; dort ist der Knopf."
           }
         }
       }
@@ -1804,12 +1974,52 @@
         }
       }
     },
+    "Starting a sync from the phone needs dashboard 0.84.0 or newer." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Den Abgleich vom Handy zu starten braucht Dashboard 0.84.0 oder neuer."
+          }
+        }
+      }
+    },
+    "Stopped" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gestoppt"
+          }
+        }
+      }
+    },
     "Swipe right: %@" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Nach rechts wischen: %@"
+          }
+        }
+      }
+    },
+    "Sync all accounts now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle Konten jetzt abgleichen"
+          }
+        }
+      }
+    },
+    "Syncing %lld of %lld…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld von %2$lld wird abgeglichen…"
           }
         }
       }
@@ -1894,6 +2104,16 @@
         }
       }
     },
+    "Tap to see which one, and connect it again." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Antippen, um zu sehen welche, und neu zu verbinden."
+          }
+        }
+      }
+    },
     "Tax" : {
       "localizations" : {
         "de" : {
@@ -1950,6 +2170,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die App, die das geteilt hat, hat keine Datei mitgeschickt."
+          }
+        }
+      }
+    },
+    "The bank consent ends in %lld days." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Bank-Einwilligung endet in %lld Tag."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Die Bank-Einwilligung endet in %lld Tagen."
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The bank consent ends in %lld day."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "The bank consent ends in %lld days."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "The bank consent is over." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Bank-Einwilligung ist vorbei."
           }
         }
       }
@@ -2070,6 +2340,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Die Zahlen je Position für diesen Zeitraum brauchen Dashboard 0.80.0."
+          }
+        }
+      }
+    },
+    "The next one is at %@." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der nächste ist um %@."
           }
         }
       }
@@ -2550,6 +2830,16 @@
         }
       }
     },
+    "syncing…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wird abgeglichen…"
+          }
+        }
+      }
+    },
     "that call" : {
       "localizations" : {
         "de" : {
@@ -2566,6 +2856,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "heute %@"
+          }
+        }
+      }
+    },
+    "up to date" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "aktuell"
+          }
+        }
+      }
+    },
+    "waiting" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "wartet"
           }
         }
       }

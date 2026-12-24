@@ -133,6 +133,65 @@ struct SyncHealth: Codable {
     var lastSyncAt: String?
 }
 
+// MARK: The bank sync
+
+/// `sync_status`, dashboard 0.84.0 on: the run, the connections behind
+/// it, and when the daily sync runs.
+struct SyncReport: Decodable {
+    var run: SyncRun?
+    var connections: [Connection]?
+    var auto: AutoSync?
+
+    var running: Bool { run?.running ?? false }
+}
+
+/// The run in progress, or the last one somebody started by hand.
+struct SyncRun: Decodable {
+    var running: Bool?
+    var total: Int?
+    var done: Int?
+    var failed: Int?
+    var inserted: Int?
+    var items: [SyncItem]?
+}
+
+/// One account in a run: pending, running, ok or error.
+struct SyncItem: Decodable {
+    var accountId: Int?
+    var account: String?
+    var source: String?
+    var status: String?
+    var inserted: Int?
+    var error: String?
+    /// The bank consent is over: connect again, nothing else helps.
+    var lapsed: Bool?
+}
+
+/// One connected account as `sync_status` grades it. `sync_health`, all
+/// an older dashboard has, says the same with the bank under `bank`.
+struct Connection: Decodable {
+    var accountId: Int?
+    var account: String?
+    var source: String?
+    var bank: String?
+    /// green, yellow or red.
+    var status: String?
+    /// Why: expired, never, error, stale, expiring, old or ok.
+    var hint: String?
+    var lastSyncAt: String?
+    var daysLeft: Int?
+    var error: String?
+
+    var provider: String { source ?? bank ?? "" }
+}
+
+struct AutoSync: Decodable {
+    var enabled: Bool?
+    var time: String?
+    /// The dashboard's own clock, without a zone.
+    var last: String?
+}
+
 /// How a row is named in a list: the merchant first, when the bank gave
 /// one. A card payment's description is only "VISA Debitkartenumsatz
 /// vom …"; the shop is in the counterparty. So the counterparty is the

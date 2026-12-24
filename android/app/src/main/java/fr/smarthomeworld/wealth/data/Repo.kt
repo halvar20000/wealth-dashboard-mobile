@@ -120,6 +120,28 @@ class Repo(private val store: Store) {
         market to refresh()
     }
 
+    // ── The bank sync ────────────────────────────────────────────
+
+    /** What the dashboard says of its syncs. `canStart` is false against
+     *  one older than 0.84.0, which has the connections and no run. */
+    data class Sync(val report: SyncReport, val canStart: Boolean)
+
+    suspend fun syncStatus(): Sync = withContext(Dispatchers.IO) {
+        val api = store.api()
+        try {
+            Sync(api.syncStatus(), true)
+        } catch (e: Api.Failure) {
+            if (e.status != 404) throw e
+            Sync(SyncReport(connections = api.syncHealth()), false)
+        }
+    }
+
+    suspend fun syncStart(): SyncReport = withContext(Dispatchers.IO) { store.api().syncStart() }
+
+    /** The account's own page on the dashboard, where the button that
+     *  connects a bank again is. */
+    fun accountPage(accountId: Int): String = "${store.baseUrl.orEmpty()}/accounts/$accountId"
+
     // ── The triage ───────────────────────────────────────────────
     //
     // Two queues, one shape: a row waiting for a category, and a row

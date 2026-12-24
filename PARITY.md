@@ -46,12 +46,14 @@ Legend: **✅** shipped · **🚧** in progress · **—** not started ·
 | 21 | Categories: make, rename, recolour, regroup, delete | ✅ 1.2.8 | ✅ 1.2.8 | Settings → Categories; `add_category`, `update_category`, `delete_category`, dashboard ≥ 0.79.2 |
 | 22 | Accounts by type, each type with its sum | ✅ 1.2.8 | ✅ 1.2.8 | Portfolio → Accounts; the depots' total among them |
 | 23 | Number format of your own | ✅ 1.2.14 | ✅ 1.2.14 | Settings: the phone's, 1.234,56, 1,234.56, 1 234,56 or 1’234.56; only the separators change (`Fmt` reshape), kept on the phone (iOS: defaults + Keychain for the widget) |
+| 24 | Bank sync: every connection's state, sync all with progress | ✅ 1.2.15 | ✅ 1.2.15 | Settings → Bank sync, and from the overview; `sync_start` + `sync_status`, dashboard ≥ 0.84.0; `sync_health` and no button before that |
 
 ## What the dashboard needs for each
 
 A client feature that needs a dashboard newer than the user's must hide
 itself rather than fail. Current floors:
 
+- row 24 (starting a bank sync and its progress) — dashboard **0.84.0**
 - row 21 (editing categories) — dashboard **0.79.2**
 - row 10b (undo an import) — dashboard **0.74.0**
 - rows 3c and 17 (market refresh, cash flow) — dashboard **0.73.0**

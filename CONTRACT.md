@@ -79,6 +79,8 @@ is the authority; the table below is what the clients actually use.
 | `apply_rules` | re-runs every rule over everything (dashboard ≥ 0.72.6) | after a fix |
 | `cashflow` | income, spending and investment per month, the categories behind them, the average (dashboard ≥ 0.73.0) | the cash-flow page |
 | `refresh_market` | quotes every holding again and refetches the ECB rates — no bank touched — and answers with the fresh net worth (dashboard ≥ 0.73.0) | the "did the markets move" button |
+| `sync_start` / `sync_status` | the dashboard's own sync of every account, started in the background, and its progress; every connection graded; the daily sync's times (dashboard ≥ 0.84.0) | the bank sync page |
+| `sync_health` | a **bare list** of the bank connections, graded | the same page against an older dashboard |
 | `imports` / `undo_import` | what went into an account, and putting one file's rows back (dashboard ≥ 0.74.0) | the Undo after a share |
 
 Import from the share sheet is not a tool but its own endpoint:
@@ -135,8 +137,11 @@ one of them is wrong.
    what the total would be with everything in.
 9. **Two refreshes, never confused.** `refresh_market` is quotes and
    rates and costs seconds; a bank sync is the dashboard's own job and
-   costs minutes. A phone offers the first and does not pretend to
-   offer the second.
+   costs minutes. The first is a button beside the figures. The second
+   has a page of its own: the phone starts it with `sync_start` and
+   watches `sync_status`, and the run goes on without the phone.
+   Connecting a bank again happens on the dashboard, in the browser:
+   the phone only opens the account's page there.
 
 ## Versions
 

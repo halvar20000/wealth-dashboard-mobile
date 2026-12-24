@@ -120,6 +120,70 @@ data class SyncHealth(
     @SerialName("last_sync_at") val lastSyncAt: String? = null,
 )
 
+// ── The bank sync ────────────────────────────────────────────────
+
+/** `sync_status`, dashboard 0.84.0 on: the run, the connections behind
+ *  it, and when the daily sync runs. */
+@Serializable
+data class SyncReport(
+    val run: SyncRun = SyncRun(),
+    val connections: List<Connection> = emptyList(),
+    val auto: AutoSync? = null,
+)
+
+/** The run in progress, or the last one somebody started by hand. */
+@Serializable
+data class SyncRun(
+    val running: Boolean = false,
+    val total: Int = 0,
+    val done: Int = 0,
+    val failed: Int = 0,
+    val inserted: Int = 0,
+    val items: List<SyncItem> = emptyList(),
+)
+
+/** One account in a run: pending, running, ok or error. */
+@Serializable
+data class SyncItem(
+    @SerialName("account_id") val accountId: Int = 0,
+    val account: String = "",
+    val kind: String = "bank",
+    val source: String? = null,
+    val status: String = "pending",
+    val inserted: Int = 0,
+    val error: String? = null,
+    /** The bank consent is over: connect again, nothing else helps. */
+    val lapsed: Boolean = false,
+)
+
+/** One connected account as `sync_status` grades it. `sync_health`, all
+ *  an older dashboard has, says the same with the bank under `bank`. */
+@Serializable
+data class Connection(
+    @SerialName("account_id") val accountId: Int = 0,
+    val account: String = "",
+    val kind: String = "bank",
+    val source: String? = null,
+    val bank: String? = null,
+    /** green, yellow or red. */
+    val status: String = "green",
+    /** Why: expired, never, error, stale, expiring, old or ok. */
+    val hint: String = "ok",
+    @SerialName("last_sync_at") val lastSyncAt: String? = null,
+    @SerialName("days_left") val daysLeft: Int? = null,
+    val error: String? = null,
+) {
+    val provider: String get() = source ?: bank ?: ""
+}
+
+@Serializable
+data class AutoSync(
+    val enabled: Boolean = true,
+    val time: String? = null,
+    /** The dashboard's own clock, without a zone. */
+    val last: String? = null,
+)
+
 @Serializable
 data class TransactionPage(
     val matched: Int = 0,

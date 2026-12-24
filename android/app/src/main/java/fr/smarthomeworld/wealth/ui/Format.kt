@@ -9,6 +9,7 @@ import java.text.NumberFormat
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Currency
@@ -89,6 +90,11 @@ object Fmt {
         return runCatching {
             LocalDate.parse(iso.take(10)).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM))
         }.getOrDefault(iso)
+    }
+
+    /** The same, from the dashboard's own timestamp; null when it is none. */
+    fun since(context: Context, iso: String?): String? = iso?.let {
+        runCatching { since(context, OffsetDateTime.parse(it).toInstant().toEpochMilli()) }.getOrNull()
     }
 
     /** "just now", "12 min ago", "3 h ago", or the day. */

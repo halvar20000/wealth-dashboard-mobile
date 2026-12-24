@@ -16,12 +16,16 @@ import fr.smarthomeworld.wealth.data.ChartWindow
 import fr.smarthomeworld.wealth.data.Holding
 import fr.smarthomeworld.wealth.data.Returns
 import fr.smarthomeworld.wealth.data.Person
+import fr.smarthomeworld.wealth.data.SyncReport
 import fr.smarthomeworld.wealth.data.TransactionPage
 import fr.smarthomeworld.wealth.data.Txn
 import fr.smarthomeworld.wealth.data.Verdict
 import fr.smarthomeworld.wealth.data.Waiting1
 import fr.smarthomeworld.wealth.widget.refreshWidgets
 import fr.smarthomeworld.wealth.work.Watcher
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -81,6 +85,20 @@ data class CategoriesState(
     val tooOld: Boolean = false,
 )
 
+/** The bank sync page: how each connection stands, and the run while
+ *  one is going. */
+data class SyncState(
+    val loading: Boolean = false,
+    val starting: Boolean = false,
+    val report: SyncReport? = null,
+    /** False against a dashboard older than 0.84.0: status, no button. */
+    val canStart: Boolean = true,
+    /** A run was seen going while the page watched, so its results are
+     *  news. One that ended before that is not: the connections say more. */
+    val watched: Boolean = false,
+    val error: String? = null,
+)
+
 /** The page of one row: what it is, and what happened to the last edit. */
 data class TxnEditState(
     val saving: Boolean = false,
@@ -138,6 +156,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val _categories = MutableStateFlow(CategoriesState())
     val categories: StateFlow<CategoriesState> = _categories.asStateFlow()
+
+    private val _sync = MutableStateFlow(SyncState())
+    val sync: StateFlow<SyncState> = _sync.asStateFlow()
+    private var following: Job? = null
 
     private val _edit = MutableStateFlow(TxnEditState())
     val edit: StateFlow<TxnEditState> = _edit.asStateFlow()
@@ -236,6 +258,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     fun forget() {
         store.forget()
+        following?.cancel()
+        _sync.value = SyncState()
         _txns.value = null
         _line.value = OverviewLine()
         _state.value = UiState()
@@ -341,6 +365,76 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         error = (e as? Api.Failure)?.message ?: e.message
                             ?: say(R.string.error_quotes))
                 }
+        }
+    }
+
+    // ── The bank sync ────────────────────────────────────────────
+
+    fun accountPage(accountId: Int): String = repo.accountPage(accountId)
+
+    /** How the connections stand; a run already going — the browser's,
+     *  say — is followed from here. */
+    fun loadSync() {
+        if (!store.paired) return
+        _sync.value = _sync.value.copy(loading = true, error = null)
+        viewModelScope.launch {
+            try {
+                val s = repo.syncStatus()
+                _sync.value = _sync.value.copy(
+                    loading = false, report = s.report, canStart = s.canStart,
+                    watched = s.report.run.running)
+                if (s.report.run.running) followSync()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _sync.value = _sync.value.copy(loading = false, error = failure(e))
+            }
+        }
+    }
+
+    /** Ask the dashboard to sync every account. It does so by itself;
+     *  the phone only watches, and may leave. */
+    fun startSync() {
+        if (!store.paired || _sync.value.starting) return
+        _sync.value = _sync.value.copy(starting = true, error = null)
+        viewModelScope.launch {
+            try {
+                val report = repo.syncStart()
+                _sync.value = _sync.value.copy(starting = false, report = report, watched = true)
+                followSync()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _sync.value = _sync.value.copy(starting = false, error = failure(e))
+            }
+        }
+    }
+
+    /** Ask again until the run is over, then fetch the figures it
+     *  changed. A network that drops for a moment does not end it. */
+    private fun followSync() {
+        if (following?.isActive == true) return
+        following = viewModelScope.launch {
+            var misses = 0
+            while (_sync.value.report?.run?.running == true) {
+                delay(1500)
+                try {
+                    val s = repo.syncStatus()
+                    misses = 0
+                    _sync.value = _sync.value.copy(report = s.report, error = null)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (++misses < 5) continue
+                    // Lost sight of it: show the connections, not a bar
+                    // that will never move again.
+                    _sync.value = _sync.value.copy(
+                        watched = false, error = failure(e),
+                        report = _sync.value.report?.let { it.copy(run = it.run.copy(running = false)) })
+                    return@launch
+                }
+            }
+            refresh()
         }
     }
 

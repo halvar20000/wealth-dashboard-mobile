@@ -45,7 +45,7 @@ struct OverviewView: View {
                 // Two refreshes, never confused (contract rule 9): pulling
                 // the list re-reads what the dashboard knows; this button
                 // makes it quote the holdings and fetch the rates again.
-                // Neither talks to a bank.
+                // Neither talks to a bank: that is the bank sync's own page.
                 if model.supports("0.73.0") && model.snapshot != nil {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button {
@@ -107,6 +107,27 @@ struct OverviewView: View {
             if let error = model.error {
                 Section {
                     Text(error).font(.footnote).foregroundStyle(Color.loss)
+                }
+            }
+
+            // A bank that stopped is why a figure stands still: said up
+            // here, with the way to the page that fixes it.
+            if let red = s.sync?.red, red > 0 {
+                Section {
+                    NavigationLink { SyncView() } label: {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Label {
+                                Text(red == 1 ? String(localized: "A bank link has stopped")
+                                              : String(localized: "\(red) bank links have stopped"))
+                                    .fontWeight(.semibold)
+                            } icon: {
+                                Image(systemName: "exclamationmark.triangle.fill")
+                            }
+                            .foregroundStyle(Color.loss)
+                            Text("Tap to see which one, and connect it again.")
+                                .font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
                 }
             }
 
@@ -183,7 +204,9 @@ struct OverviewView: View {
             Section("Waiting for you") {
                 LabeledContent("Uncategorised", value: "\(s.waiting?.uncategorised ?? 0)")
                 LabeledContent("Unassigned spending", value: "\(s.waiting?.unassignedSpending ?? 0)")
-                LabeledContent("Bank connections", value: syncLine(s.sync))
+                NavigationLink { SyncView() } label: {
+                    LabeledContent("Bank connections", value: syncLine(s.sync))
+                }
             }
         }
         .refreshable { await model.refresh() }

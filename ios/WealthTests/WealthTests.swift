@@ -388,6 +388,31 @@ final class WealthTests: XCTestCase {
         XCTAssertEqual(request.url?.path, "/api/v1/tools/refresh_market")
     }
 
+    // The bank sync: started with a POST, read as run, connections, clock.
+    func testSyncStartReadsTheReport() async throws {
+        StubProtocol.reply = (200, #"{"ok": true, "result": {"started": true, "run": {"running": true, "total": 2, "done": 1, "failed": 1, "inserted": 0, "items": [{"kind": "bank", "account_id": 4, "account": "Giro", "source": "DKB", "country": "DE", "status": "error", "inserted": 0, "error": "401", "lapsed": true}, {"kind": "broker", "account_id": 5, "account": "Depot", "source": "saxo", "status": "running", "lapsed": false}]}, "connections": [{"account_id": 4, "account": "Giro", "source": "DKB", "status": "red", "hint": "expired", "last_sync_at": "2026-12-20T11:00:00+00:00", "days_left": 12, "error": "401", "kind": "bank", "lapsed": true}], "auto": {"enabled": true, "time": "12:00", "last": "2026-12-20T12:00:05"}}}"#)
+        let api = Api(baseURL: "https://example.com", token: "t", session: StubProtocol.session)
+        let report = try await api.syncStart()
+        XCTAssertTrue(report.running)
+        XCTAssertEqual(report.run?.items?.first?.lapsed, true)
+        XCTAssertEqual(report.connections?.first?.provider, "DKB")
+        XCTAssertEqual(report.connections?.first?.accountId, 4)
+        XCTAssertNotNil(Fmt.instant(report.connections?.first?.lastSyncAt))
+        XCTAssertEqual(report.auto?.time, "12:00")
+        let request = try XCTUnwrap(StubProtocol.lastRequest)
+        XCTAssertEqual(request.httpMethod, "POST")
+        XCTAssertEqual(request.url?.path, "/api/v1/tools/sync_start")
+    }
+
+    // An older dashboard's connections name the bank under `bank`.
+    func testSyncHealthIsABareList() async throws {
+        StubProtocol.reply = (200, #"{"ok": true, "result": [{"link_id": 1, "account_id": 4, "account": "Giro", "bank": "DKB", "hours_ago": 3.5, "days_left": null, "status": "green", "hint": "ok"}]}"#)
+        let api = Api(baseURL: "https://example.com", token: "t", session: StubProtocol.session)
+        let links = try await api.syncHealth()
+        XCTAssertEqual(links.first?.provider, "DKB")
+        XCTAssertNil(links.first?.daysLeft)
+    }
+
     // A refused quote is named with its reason, beside the figures.
     func testMarketNoteNamesWhatWasNotQuoted() throws {
         let json = #"{"prices": {"priced": 10, "failed": [{"isin": "IE00B4L5Y983", "error": "429 Too Many Requests"}, {"isin": "DE0005190003"}, {"isin": "US0378331005", "error": "x"}]}, "rates": {"error": "ECB down"}}"#

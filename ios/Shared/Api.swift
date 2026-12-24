@@ -144,6 +144,24 @@ struct Api {
         try await post("refresh_market", as: Market.self)
     }
 
+    // MARK: The bank sync
+
+    /// The run and every connection (dashboard ≥ 0.84.0).
+    func syncStatus() async throws -> SyncReport {
+        try await tool("sync_status", as: SyncReport.self)
+    }
+
+    /// Start a run, or join the one going. The dashboard does the work
+    /// and answers at once (dashboard ≥ 0.84.0).
+    func syncStart() async throws -> SyncReport {
+        try await post("sync_start", as: SyncReport.self)
+    }
+
+    /// The bank connections alone, which older dashboards answer too.
+    func syncHealth() async throws -> [Connection] {
+        try await tool("sync_health", as: [Connection].self)
+    }
+
     // MARK: The portfolio
 
     /// Every security held, worked out from the trades.
