@@ -264,6 +264,28 @@ class Api(
         return reply.result ?: throw Failure(200, reply.error ?: context.getString(R.string.error_sent_nothing))
     }
 
+    // ── The bank sync ────────────────────────────────────────────
+
+    /** The run and every connection (dashboard ≥ 0.84.0). */
+    fun syncStatus(): SyncReport = syncReport(get("/api/v1/tools/sync_status"))
+
+    /** Start a run, or join the one going. The dashboard does the work
+     *  and answers at once (dashboard ≥ 0.84.0). */
+    fun syncStart(): SyncReport = syncReport(post("/api/v1/tools/sync_start", emptyMap()))
+
+    private fun syncReport(text: String): SyncReport {
+        val reply = json.decodeFromString(ToolReply.serializer(SyncReport.serializer()), text)
+        return reply.result ?: throw Failure(200, reply.error ?: context.getString(R.string.error_sent_nothing))
+    }
+
+    /** The bank connections alone, which older dashboards answer too. */
+    fun syncHealth(): List<Connection> {
+        val text = get("/api/v1/tools/sync_health")
+        val reply = json.decodeFromString(
+            ToolReply.serializer(ListSerializer(Connection.serializer())), text)
+        return reply.result ?: emptyList()
+    }
+
     /** The queue of rows with no category, biggest first. */
     fun uncategorised(limit: Int = 60): Queue {
         val text = get("/api/v1/tools/uncategorised", mapOf("limit" to limit.toString()))

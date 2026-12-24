@@ -178,6 +178,102 @@ final class AppModel {
         }
     }
 
+    // MARK: The bank sync
+
+    /// How each connection stands, and the run while one is going.
+    private(set) var sync: SyncReport?
+    /// False against a dashboard older than 0.84.0: status, no button.
+    private(set) var canStartSync = true
+    /// A run was seen going while the page watched, so its results are
+    /// news. One that ended before that is not: the connections say more.
+    private(set) var syncWatched = false
+    private(set) var syncStarting = false
+    private(set) var syncError: String?
+    private var following: Task<Void, Never>?
+
+    /// The connections, and a run already going — the browser's, say — is
+    /// followed from here. A dashboard older than `sync_status` still
+    /// says how its banks stand.
+    func loadSync() async {
+        guard paired else { return }
+        do {
+            let api = store.api()
+            let report: SyncReport
+            do {
+                report = try await api.syncStatus()
+                canStartSync = true
+            } catch let failure as Api.Failure where failure.status == 404 {
+                report = SyncReport(connections: try await api.syncHealth())
+                canStartSync = false
+            }
+            sync = report
+            syncWatched = report.running
+            syncError = nil
+            if report.running { followSync() }
+        } catch is CancellationError {
+        } catch let url as URLError where url.code == .cancelled {
+        } catch {
+            syncError = Self.sentence(for: error)
+        }
+    }
+
+    /// Ask the dashboard to sync every account. It does so by itself; the
+    /// phone only watches, and may leave.
+    func startSync() async {
+        guard paired, !syncStarting else { return }
+        syncStarting = true
+        defer { syncStarting = false }
+        do {
+            sync = try await store.api().syncStart()
+            syncWatched = true
+            syncError = nil
+            followSync()
+        } catch {
+            syncError = Self.sentence(for: error)
+        }
+    }
+
+    /// Ask again until the run is over, then fetch the figures it
+    /// changed. A network that drops for a moment does not end it.
+    private func followSync() {
+        guard following == nil else { return }
+        following = Task {
+            var misses = 0
+            while sync?.running == true {
+                try? await Task.sleep(for: .seconds(1.5))
+                if Task.isCancelled { return }
+                do {
+                    let report = try await store.api().syncStatus()
+                    if Task.isCancelled { return }
+                    sync = report
+                    syncError = nil
+                    misses = 0
+                } catch {
+                    if Task.isCancelled { return }
+                    misses += 1
+                    if misses < 5 { continue }
+                    // Lost sight of it: show the connections, not a bar
+                    // that will never move again.
+                    sync?.run?.running = false
+                    syncWatched = false
+                    syncError = Self.sentence(for: error)
+                    following = nil
+                    return
+                }
+            }
+            // Before the figures: a new run may start while they load.
+            following = nil
+            await refresh()
+        }
+    }
+
+    /// The account's own page on the dashboard, where the button that
+    /// connects a bank again is.
+    func accountPage(_ id: Int?) -> URL? {
+        guard let id, let base = store.baseURL else { return nil }
+        return URL(string: base + "/accounts/\(id)")
+    }
+
     // MARK: Whose figures
 
     /// Who the dashboard knows. A dashboard older than 0.72.4 has no
@@ -440,6 +536,11 @@ final class AppModel {
 
     func forget() {
         store.forget()
+        following?.cancel()
+        following = nil
+        sync = nil
+        syncWatched = false
+        syncError = nil
         categories = []
         Round.schedule(false)
         WidgetCenter.shared.reloadAllTimelines()

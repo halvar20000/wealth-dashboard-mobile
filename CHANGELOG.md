@@ -11,6 +11,11 @@ Tag kommt darüber eine neue. Eine Überschrift ist `## 1.2.3`, jeder
 Eintrag eine Zeile mit `- `. Text vor der ersten Überschrift zeigen die
 Apps nicht.
 
+## 1.2.15
+- Einstellungen → Bankabgleich: zeigt den Stand jeder Bank- und Depotverbindung, gleicht mit einem Knopf alle Konten ab und zeigt dabei Fortschritt und Ergebnis je Konto (braucht Dashboard 0.84.0; mit einem älteren gibt es nur den Stand der Banken).
+- Ist eine Bank-Einwilligung vorbei oder läuft sie bald ab, führt „… neu verbinden“ direkt zum Konto auf dem Dashboard.
+- Übersicht: Läuft eine Bankverbindung nicht mehr, steht das jetzt oben; ein Tipp öffnet den Bankabgleich.
+
 ## 1.2.14
 - Einstellungen: Zahlenformat wählbar. „Wie das Handy“ (wie bisher), 1.234,56, 1,234.56, 1 234,56 oder 1’234.56. Gilt für Beträge und Prozente in der App und im Widget, unabhängig von der Sprache des Handys.
 

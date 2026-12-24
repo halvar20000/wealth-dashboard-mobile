@@ -51,7 +51,8 @@ fun OverviewScreen(
     /** Asset classes the user has unticked; the figure leaves them out. */
     excluded: Set<String> = emptySet(),
     onToggleClass: (String) -> Unit = {},
-    onAccounts: () -> Unit,
+    /** The bank sync page. */
+    onSync: () -> Unit,
     onTransactions: () -> Unit,
 ) {
     val ccy = snapshot.baseCurrency
@@ -126,6 +127,24 @@ fun OverviewScreen(
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
                     Text(error, Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onErrorContainer)
+                }
+            }
+        }
+
+        // A bank that stopped is why a figure stands still: said up here,
+        // with the way to the page that fixes it.
+        if (snapshot.sync.red > 0) {
+            item {
+                Card(onClick = onSync,
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)) {
+                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                        Text(plural(R.plurals.notice_red_title, snapshot.sync.red),
+                            style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.onErrorContainer)
+                        Text(stringResource(R.string.sync_see),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onErrorContainer)
+                    }
                 }
             }
         }
@@ -234,7 +253,7 @@ fun OverviewScreen(
                     stringResource(R.string.badge_unassigned), onTransactions)
                 Badge2("${snapshot.sync.links}", stringResource(R.string.badge_connections) +
                     (if (snapshot.sync.red > 0) " · " + stringResource(R.string.badge_red, snapshot.sync.red)
-                     else ""), onAccounts)
+                     else ""), onSync)
             }
         }
 

@@ -277,4 +277,35 @@
     <string name="zoom_reset">Show all</string>
     <string name="gain_in">Gain · %1$s</string>
     <string name="window_needs_server">The figures per position for this window need dashboard 0.80.0.</string>
+    <!-- The bank sync page. -->
+    <string name="sync_title">Bank sync</string>
+    <string name="setting_sync_note">How each bank connection stands, and sync them all.</string>
+    <string name="sync_see">Tap to see which one, and connect it again.</string>
+    <string name="sync_start">Sync all accounts now</string>
+    <string name="sync_too_old">Starting a sync from the phone needs dashboard 0.84.0 or newer.</string>
+    <string name="sync_none">No account is connected to a bank yet.</string>
+    <string name="sync_progress">Syncing %1$d of %2$d…</string>
+    <string name="sync_done">Done: %1$d of %2$d accounts synced.</string>
+    <string name="sync_pending">waiting</string>
+    <string name="sync_up_to_date">up to date</string>
+    <string name="sync_lapsed">The bank consent is over.</string>
+    <string name="sync_last">Last sync: %1$s</string>
+    <string name="sync_never">Never synced</string>
+    <string name="sync_reconnect">Connect %1$s again</string>
+    <string name="sync_reconnect_note">Opens the account on your dashboard in the browser; the button is there.</string>
+    <string name="sync_auto_last">Last automatic sync: %1$s, %2$s.</string>
+    <string name="sync_auto_none">No automatic sync has run yet.</string>
+    <string name="sync_auto_next">The next one is at %1$s.</string>
+    <string name="sync_auto_off">Automatic sync is off.</string>
+    <string name="sync_mark_ok">In order</string>
+    <string name="sync_mark_warn">Needs a look</string>
+    <string name="sync_mark_bad">Stopped</string>
+    <plurals name="sync_new_rows">
+        <item quantity="one">%1$d new booking</item>
+        <item quantity="other">%1$d new bookings</item>
+    </plurals>
+    <plurals name="sync_expiring">
+        <item quantity="one">The bank consent ends in %1$d day.</item>
+        <item quantity="other">The bank consent ends in %1$d days.</item>
+    </plurals>
 </resources>

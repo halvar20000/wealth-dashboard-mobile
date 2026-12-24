@@ -135,6 +135,12 @@ enum Fmt {
         return show.string(from: date)
     }
 
+    /// The dashboard's own timestamp, zone and all; nil when it is none.
+    static func instant(_ iso: String?) -> Date? {
+        guard let iso else { return nil }
+        return ISO8601DateFormatter().date(from: iso)
+    }
+
     /// "just now", "12 min ago", "3 h ago", or the day.
     static func since(_ date: Date?, now: Date = Date()) -> String {
         guard let date else { return "" }

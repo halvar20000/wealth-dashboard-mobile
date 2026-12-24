@@ -275,4 +275,35 @@
     <string name="zoom_reset">Alles zeigen</string>
     <string name="gain_in">Gewinn · %1$s</string>
     <string name="window_needs_server">Die Zahlen je Position für diesen Zeitraum brauchen Dashboard 0.80.0.</string>
+    <!-- The bank sync page. -->
+    <string name="sync_title">Bankabgleich</string>
+    <string name="setting_sync_note">Stand jeder Bankverbindung, und alle abgleichen.</string>
+    <string name="sync_see">Antippen, um zu sehen welche, und neu zu verbinden.</string>
+    <string name="sync_start">Alle Konten jetzt abgleichen</string>
+    <string name="sync_too_old">Den Abgleich vom Handy zu starten braucht Dashboard 0.84.0 oder neuer.</string>
+    <string name="sync_none">Noch kein Konto ist mit einer Bank verbunden.</string>
+    <string name="sync_progress">%1$d von %2$d wird abgeglichen…</string>
+    <string name="sync_done">Fertig: %1$d von %2$d Konten abgeglichen.</string>
+    <string name="sync_pending">wartet</string>
+    <string name="sync_up_to_date">aktuell</string>
+    <string name="sync_lapsed">Die Bank-Einwilligung ist vorbei.</string>
+    <string name="sync_last">Letzter Abgleich: %1$s</string>
+    <string name="sync_never">Noch nie abgeglichen</string>
+    <string name="sync_reconnect">%1$s neu verbinden</string>
+    <string name="sync_reconnect_note">Öffnet das Konto auf deinem Dashboard im Browser; dort ist der Knopf.</string>
+    <string name="sync_auto_last">Letzter automatischer Abgleich: %1$s, %2$s.</string>
+    <string name="sync_auto_none">Es lief noch kein automatischer Abgleich.</string>
+    <string name="sync_auto_next">Der nächste ist um %1$s.</string>
+    <string name="sync_auto_off">Der automatische Abgleich ist aus.</string>
+    <string name="sync_mark_ok">In Ordnung</string>
+    <string name="sync_mark_warn">Braucht einen Blick</string>
+    <string name="sync_mark_bad">Gestoppt</string>
+    <plurals name="sync_new_rows">
+        <item quantity="one">%1$d neue Buchung</item>
+        <item quantity="other">%1$d neue Buchungen</item>
+    </plurals>
+    <plurals name="sync_expiring">
+        <item quantity="one">Die Bank-Einwilligung endet in %1$d Tag.</item>
+        <item quantity="other">Die Bank-Einwilligung endet in %1$d Tagen.</item>
+    </plurals>
 </resources>

@@ -15,6 +15,12 @@ struct SettingsView: View {
                         LabeledContent("Dashboard version", value: version)
                     }
                 }
+                // How the bank connections stand, and the button to sync them.
+                Section {
+                    NavigationLink("Bank sync") { SyncView() }
+                } footer: {
+                    Text("How each bank connection stands, and sync them all.")
+                }
                 // The dashboard's category list, to make and change them here.
                 Section {
                     NavigationLink("Categories") { CategoriesView() }

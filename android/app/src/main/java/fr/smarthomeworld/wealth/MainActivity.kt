@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.smarthomeworld.wealth.data.Account
@@ -77,7 +78,7 @@ class MainActivity : FragmentActivity() {
     }
 }
 
-private enum class Tab { Overview, Portfolio, Triage, Cashflow, Transactions, Settings, Categories }
+private enum class Tab { Overview, Portfolio, Triage, Cashflow, Transactions, Settings, Categories, Sync }
 
 /** What the shortcut sends; an explicit component, so no filter is
  *  needed for it. */
@@ -94,6 +95,7 @@ private fun App(vm: MainViewModel, unlock: (() -> Unit) -> Unit, start: Tab = Ta
     val cashflow by vm.cashflow.collectAsStateWithLifecycle()
     val categories by vm.categories.collectAsStateWithLifecycle()
     val edit by vm.edit.collectAsStateWithLifecycle()
+    val sync by vm.sync.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(start) }
     LaunchedEffect(start) { if (start == Tab.Triage) vm.loadTriage(owning = false) }
     var account by remember { mutableStateOf<Account?>(null) }
@@ -112,6 +114,16 @@ private fun App(vm: MainViewModel, unlock: (() -> Unit) -> Unit, start: Tab = Ta
     }
     // The category list is a page under Settings; back goes there.
     BackHandler(enabled = tab == Tab.Categories) { tab = Tab.Settings }
+    // The bank sync is opened from Settings and from the overview; back
+    // goes to whichever it was.
+    var syncFrom by rememberSaveable { mutableStateOf(Tab.Settings) }
+    BackHandler(enabled = tab == Tab.Sync) { tab = syncFrom }
+    // Each time the page comes to the front, the return from the bank's
+    // login in the browser included.
+    if (tab == Tab.Sync) LifecycleResumeEffect(Unit) {
+        vm.loadSync()
+        onPauseOrDispose { }
+    }
     // A row's page wants the labels and the choices; ask once, when the
     // first page is opened, and keep them.
     val needCategories = { if (categories.list.isEmpty() && !categories.loading) vm.loadCategories() }
@@ -128,6 +140,7 @@ private fun App(vm: MainViewModel, unlock: (() -> Unit) -> Unit, start: Tab = Ta
                         Tab.Transactions -> stringResource(R.string.tab_transactions)
                         Tab.Settings -> stringResource(R.string.tab_settings)
                         Tab.Categories -> stringResource(R.string.categories_title)
+                        Tab.Sync -> stringResource(R.string.sync_title)
                     }
                     Text(account?.name ?: heading)
                 },
@@ -142,7 +155,7 @@ private fun App(vm: MainViewModel, unlock: (() -> Unit) -> Unit, start: Tab = Ta
                     // left one re-reads what the dashboard already
                     // knows, the right one makes it fetch quotes and
                     // exchange rates. Neither talks to a bank — that is
-                    // the dashboard's own sync, and it takes minutes.
+                    // the bank sync, on a page of its own (Settings).
                     IconButton(onClick = { vm.refreshMarket() }, enabled = !state.pricing) {
                         if (state.pricing) {
                             CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -181,7 +194,7 @@ private fun App(vm: MainViewModel, unlock: (() -> Unit) -> Unit, start: Tab = Ta
                     onClick = { tab = Tab.Cashflow; account = null; vm.loadCashflow() },
                     icon = { Icon(Icons.Default.SwapVert, null) }, label = { Text(stringResource(R.string.tab_cashflow)) })
                 NavigationBarItem(
-                    selected = tab == Tab.Settings || tab == Tab.Categories,
+                    selected = tab == Tab.Settings || tab == Tab.Categories || tab == Tab.Sync,
                     onClick = { tab = Tab.Settings; account = null },
                     icon = { Icon(Icons.Default.Settings, null) }, label = { Text(stringResource(R.string.tab_settings)) })
             }
@@ -213,6 +226,11 @@ private fun App(vm: MainViewModel, unlock: (() -> Unit) -> Unit, start: Tab = Ta
                     onDelete = { slug, done -> vm.deleteCategory(slug, done) },
                     onDismissError = { vm.clearCategoryError() },
                     onRefresh = { vm.loadCategories() },
+                )
+                tab == Tab.Sync -> SyncScreen(
+                    state = sync,
+                    onStart = { vm.startSync() },
+                    accountPage = { vm.accountPage(it) },
                 )
                 tab == Tab.Cashflow -> CashflowScreen(
                     state = cashflow,
@@ -276,6 +294,7 @@ private fun App(vm: MainViewModel, unlock: (() -> Unit) -> Unit, start: Tab = Ta
                     onWatch = { vm.setWatch(it) },
                     onForget = { vm.forget() },
                     onCategories = { tab = Tab.Categories; vm.loadCategories() },
+                    onSync = { syncFrom = Tab.Settings; tab = Tab.Sync },
                 )
                 snap == null && state.loading -> Box(Modifier.fillMaxSize(), Alignment.Center) {
                     CircularProgressIndicator()
@@ -290,7 +309,7 @@ private fun App(vm: MainViewModel, unlock: (() -> Unit) -> Unit, start: Tab = Ta
                     onWindow = { vm.loadLine(it) },
                     excluded = state.excluded,
                     onToggleClass = { vm.toggleClass(it) },
-                    onAccounts = { tab = Tab.Portfolio; vm.loadPortfolio() },
+                    onSync = { syncFrom = Tab.Overview; tab = Tab.Sync },
                     onTransactions = {
                         tab = Tab.Transactions
                         categoryFilter = null; categoryTitle = ""
@@ -348,6 +367,7 @@ private fun SettingsScreen(
     onWatch: (Boolean) -> Unit,
     onForget: () -> Unit,
     onCategories: () -> Unit,
+    onSync: () -> Unit,
 ) {
     var locked by remember { mutableStateOf(lock) }
     var watching by remember { mutableStateOf(watch) }
@@ -412,6 +432,17 @@ private fun SettingsScreen(
                     }
                 }
             }
+        }
+        // How the bank connections stand, and the button to sync them.
+        Row(Modifier.fillMaxWidth().clickable(onClick = onSync).padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.sync_title), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.setting_sync_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
         }
         // The dashboard's category list, to make and change them here.
         Row(Modifier.fillMaxWidth().clickable(onClick = onCategories).padding(vertical = 4.dp),
